@@ -7,6 +7,13 @@ export const api = axios.create({
 
 // attach JWT from localStorage if present
 api.interceptors.request.use((config) => {
+
+  console.log("Base URL =", api.defaults.baseURL);
+  console.log("Request URL =", config.url);
+  console.log(
+    "Full URL =",
+    `${api.defaults.baseURL}${config.url}`
+  );
   if (config.headers) {
     delete config.headers["cache-control"];
     delete config.headers["Cache-Control"];
