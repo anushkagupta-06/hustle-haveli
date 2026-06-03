@@ -24,15 +24,7 @@ export async function registerApi(data: {
 }
 
 export async function verifyEmailApi(data: { email: string; otp: string }) {
-  const res = await api.post("/auth/verify-email", data);
-  
-  // Save token to localStorage
-  if (res.data.token) {
-    localStorage.setItem("token", res.data.token);
-    console.log("✅ Token saved from verifyEmailApi");
-  }
-  
-  return res;
+  return api.post("/auth/verify-email", data);
 }
 
 export async function loginApi(data: {
@@ -40,16 +32,7 @@ export async function loginApi(data: {
   password: string;
   role?: Role;
 }) {
-  const res = await api.post("/auth/login", data);
-  console.log("📝 Login response:", res.data);
-  
-  // Save token to localStorage
-  if (res.data.token) {
-    localStorage.setItem("token", res.data.token);
-    console.log("✅ Token saved from loginApi");
-  }
-  
-  return res;
+  return api.post("/auth/login", data);
 }
 
 export async function meApi(): Promise<User> {
