@@ -6,7 +6,7 @@ const router=Router()
 
 router.post("/login",async(req,res)=>{
  const{email,password}=req.body
-  const user=await User.findOne(email).select("passwordHash")||null
+  const user=await User.findOne({email}).select("passwordHash")||null
  if(!user)
  {
     console.log("Error no user ofunf")
