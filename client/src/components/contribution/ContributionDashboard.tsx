@@ -1,6 +1,6 @@
 "use client";
 
-import ContributionHeatmap from "./ContributionHeatmap";
+import {ContributionHeatmap} from "./ContributionHeatmap";
 import ContributionBadges from "./ContributionBadges";
 import ContributionHistoryTable from "./ContributionHistoryTable";
 import { useEffect } from "react";
@@ -12,6 +12,7 @@ export default function ContributionDashboard() {
     weeklyCount,
     streak,
     loadScore,
+    heatmap,
     loadHeatmap,
     loadHistory,
     loadBadges,
@@ -25,6 +26,7 @@ export default function ContributionDashboard() {
       loadBadges();
     };
 
+    refresh();
     window.addEventListener("contribution-refresh", refresh);
     return () =>
       window.removeEventListener("contribution-refresh", refresh);
@@ -88,7 +90,7 @@ export default function ContributionDashboard() {
       </div>
 
       {/* HEATMAP */}
-      <ContributionHeatmap />
+      <ContributionHeatmap heatmap={heatmap ?? {}} />
 
       {/* BADGES */}
       <ContributionBadges />

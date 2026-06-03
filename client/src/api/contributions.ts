@@ -60,7 +60,7 @@ export type ContributionScoreResponse = {
 };
 
 export const getHeatmap = async () =>
-  (await api.get<HeatmapDay[]>("/contributions/heatmap")).data;
+  (await api.get<{ heatmap: Record<string, number>; totalSubmissions: number }>("/contributions/heatmap")).data;
 
 export const getBadges = async () =>
   (await api.get<Badge[]>("/contributions/badges")).data;

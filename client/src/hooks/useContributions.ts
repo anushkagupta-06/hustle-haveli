@@ -40,49 +40,45 @@
 //   };
 // };
 
-import { useState } from "react";
-import { getBadges, getHistory, getScore } from "@/api/contributions";
+import { useState, useCallback } from "react";
+import { getBadges, getHistory, getHeatmap, getScore } from "@/api/contributions";
 
 export const useContributions = () => {
   const [score, setScore] = useState<number>(0);
   const [weeklyCount, setWeeklyCount] = useState<number>(0);
   const [streak, setStreak] = useState<number>(0);
 
+  const [heatmap, setHeatmap] = useState<Record<string, number>>({});
   const [history, setHistory] = useState<any[]>([]);
   const [badges, setBadges] = useState<any[]>([]);
 
-  const loadScore = async () => {
+  const loadScore = useCallback(async () => {
     const res = await getScore();
-
-    console.log("⭐ SCORE FROM BACKEND:", res.data);
-
     setScore(res.data.score);
     setWeeklyCount(res.data.weeklyCount);
     setStreak(res.data.streak);
-  };
+  }, []);
 
-  const loadHeatmap = async () => {
-    // Heatmap component likely fetches its own data
-    // Leaving intentionally empty is OK
-  };
+  const loadHeatmap = useCallback(async () => {
+    const res = await getHeatmap();
+    setHeatmap(res.heatmap ?? {});
+  }, []);
 
-  const loadHistory = async () => {
+  const loadHistory = useCallback(async () => {
     const res = await getHistory();
-    console.log("📜 HISTORY FROM BACKEND:", res);
     setHistory(res);
-  };
+  }, []);
 
-  const loadBadges = async () => {
+  const loadBadges = useCallback(async () => {
     const res = await getBadges();
-    console.log("🏆 BADGES FROM BACKEND:", res);
     setBadges(res);
-  };
+  }, []);
 
-  // ✅ NOW MATCHES DASHBOARD EXPECTATIONS
   return {
     score,
     weeklyCount,
     streak,
+    heatmap,
     history,
     badges,
     loadScore,
