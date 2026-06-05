@@ -37,7 +37,7 @@ export async function loginApi(data: {
 
 export async function meApi(): Promise<User> {
   const res = await api.get<User>("/auth/me");
-  return res.data.user;
+  return res.data.user || res.data;
 }
 
 export async function logoutApi() {
