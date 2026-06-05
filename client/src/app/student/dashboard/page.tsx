@@ -1,6 +1,7 @@
 // client/src/app/student/dashboard/page.tsx
 "use client";
 
+import ErrorBoundary from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -563,7 +564,9 @@ function ContributionStat({
 export default function StudentDashboard() {
   return (
     <ProtectedRoute allowedRoles={["STUDENT"]}>
-      <StudentDashboardInner />
+      <ErrorBoundary>
+        <StudentDashboardInner />
+      </ErrorBoundary>
     </ProtectedRoute>
   );
 }

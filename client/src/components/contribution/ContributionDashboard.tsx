@@ -90,13 +90,13 @@ export default function ContributionDashboard() {
       </div>
 
       {/* HEATMAP */}
-      {/* <ContributionHeatmap heatmap={heatmap ?? {}} /> */}
+      <ContributionHeatmap heatmap={heatmap ?? {}} />
 
       {/* BADGES */}
-      {/* <ContributionBadges /> */}
+      <ContributionBadges />
 
       {/* HISTORY TABLE */}
-      {/* <ContributionHistoryTable /> */}
+      <ContributionHistoryTable />
     </section>
   );
 }

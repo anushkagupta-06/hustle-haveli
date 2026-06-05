@@ -1,4 +1,4 @@
-// client/src/api/teams.ts
+// client/src/api/team.ts
 import axios from "axios";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
