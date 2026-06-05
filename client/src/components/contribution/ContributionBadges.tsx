@@ -8,7 +8,11 @@ export default function ContributionBadges() {
   const [badges, setBadges] = useState<Badge[]>([]);
 
   useEffect(() => {
-    getBadges().then(setBadges);
+    getBadges().then(setBadges);getBadges().then((data) => {
+      console.log("BADGES:", data);
+      console.log("BADGES ARRAY:", Array.isArray(data));
+      setBadges(Array.isArray(data) ? data : []);
+    });
   }, []);
 
   return (
@@ -16,7 +20,8 @@ export default function ContributionBadges() {
       <h3 className="text-sm font-semibold mb-3">Badges</h3>
 
       <div className="flex gap-3 flex-wrap">
-        {badges.map((b) => (
+      {Array.isArray(badges) &&
+        badges.map((b) => (
           <div
             key={b.name}
             className={`rounded-xl px-3 py-2 border ${
