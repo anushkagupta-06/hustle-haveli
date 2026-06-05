@@ -3,7 +3,7 @@
 import {ContributionHeatmap} from "./ContributionHeatmap";
 import ContributionBadges from "./ContributionBadges";
 import ContributionHistoryTable from "./ContributionHistoryTable";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useContributions } from "@/hooks/useContributions";
 
 export default function ContributionDashboard() {
@@ -18,12 +18,22 @@ export default function ContributionDashboard() {
     loadBadges,
   } = useContributions();
 
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
-    const refresh = () => {
-      loadScore();
-      loadHeatmap();
-      loadHistory();
-      loadBadges();
+    const refresh = async () => {
+      try {
+        setError(null);
+        await Promise.all([
+          loadScore(),
+          loadHeatmap(),
+          loadHistory(),
+          loadBadges(),
+        ]);
+      } catch (err) {
+        console.error("Contribution Dashboard Error:", err);
+        setError("Failed to load contributions");
+      }
     };
 
     refresh();
@@ -31,6 +41,14 @@ export default function ContributionDashboard() {
     return () =>
       window.removeEventListener("contribution-refresh", refresh);
   }, [loadScore, loadHeatmap, loadHistory, loadBadges]);
+
+  if (error) {
+    return (
+      <div className="rounded-2xl border border-red-900 bg-red-950/20 p-4 text-red-400">
+        <p className="text-sm">{error}</p>
+      </div>
+    );
+  }
 
   return (
     <section className="space-y-8">
