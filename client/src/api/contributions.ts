@@ -69,8 +69,8 @@ export const getHistory = async () =>
   (await api.get<ContributionItem[]>("/contributions/history")).data;
 
 /* ✅ FIXED: fully typed score response */
-export const getScore = () =>
-  api.get<ContributionScoreResponse>("/contributions/score");
+export const getScore = async () =>
+  (await api.get<ContributionScoreResponse>("/contributions/score")).data;
 
 export const getStats = () =>
   api.get<{ weeklyCount: number; streak: number }>("/contributions/stats");

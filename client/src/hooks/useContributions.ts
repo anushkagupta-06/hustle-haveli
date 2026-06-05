@@ -54,9 +54,9 @@ export const useContributions = () => {
 
   const loadScore = useCallback(async () => {
     const res = await getScore();
-    setScore(res.data.score);
-    setWeeklyCount(res.data.weeklyCount);
-    setStreak(res.data.streak);
+    setScore(res.score);  // ✅ CORRECT
+    setWeeklyCount(res.weeklyCount);
+    setStreak(res.streak);
   }, []);
 
   const loadHeatmap = useCallback(async () => {

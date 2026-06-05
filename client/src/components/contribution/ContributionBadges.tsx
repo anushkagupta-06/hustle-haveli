@@ -8,7 +8,7 @@ export default function ContributionBadges() {
   const [badges, setBadges] = useState<Badge[]>([]);
 
   useEffect(() => {
-    getBadges().then(setBadges);getBadges().then((data) => {
+    getBadges().then((data) => {
       console.log("BADGES:", data);
       console.log("BADGES ARRAY:", Array.isArray(data));
       setBadges(Array.isArray(data) ? data : []);
