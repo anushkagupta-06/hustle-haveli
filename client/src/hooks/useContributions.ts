@@ -65,15 +65,14 @@ export const useContributions = () => {
   }, []);
 
   const loadHistory = useCallback(async () => {
-    const res = await getHistory();
-    setHistory(res);
-  }, []);
+  const res = await getHistory();
+  setHistory(Array.isArray(res) ? res : []);  // ✅ Ensure it's always an array
+}, []);
 
   const loadBadges = useCallback(async () => {
-    const res = await getBadges();
-    setBadges(res);
-  }, []);
-
+  const res = await getBadges();
+  setBadges(Array.isArray(res) ? res : []);  // ✅ Ensure it's always an array
+}, []);
   return {
     score,
     weeklyCount,
