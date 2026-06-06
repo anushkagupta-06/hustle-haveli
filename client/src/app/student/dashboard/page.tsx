@@ -447,8 +447,7 @@ function DashboardCard({
   return (
     <Link
       href={href}
-      className="group relative overflow-hidden rounded-2xl border border-slate-900 bg-linear-to-br from-slate-950 via-slate-900 to-slate-950 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.9)] hover:shadow[...]
-    >
+className="group relative overflow-hidden rounded-2xl border border-slate-900 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.9)] hover:shadow-lg"    >
       <div
         className={`pointer-events-none absolute inset-0 bg-linear-to-br ${accent} opacity-0 group-hover:opacity-100 transition`}
       />
