@@ -108,7 +108,6 @@ function StudentDashboardInner() {
     { label: "My Tasks", href: "/student/tasks", icon: "✅" },
     { label: "Teams", href: "/student/teams", icon: "👥" },
     { label: "Profile", href: "/student/profile", icon: "👤" },
-    { label: "Referrals", href: "/student/referrals", icon: "✉️" },
     { label: "Contributions", href: "/student/contribution", icon: "🌱" }
   ];
 
@@ -448,7 +447,7 @@ function DashboardCard({
   return (
     <Link
       href={href}
-      className="group relative overflow-hidden rounded-2xl border border-slate-900 bg-linear-to-br from-slate-950 via-slate-900 to-slate-950 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.9)] hover:shadow-[0_24px_80px_rgba(0,0,0,1)] transition transform hover:-translate-y-[2px]"
+      className="group relative overflow-hidden rounded-2xl border border-slate-900 bg-linear-to-br from-slate-950 via-slate-900 to-slate-950 p-5 shadow-[0_18px_50px_rgba(0,0,0,0.9)] hover:shadow[...]
     >
       <div
         className={`pointer-events-none absolute inset-0 bg-linear-to-br ${accent} opacity-0 group-hover:opacity-100 transition`}
