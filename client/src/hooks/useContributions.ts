@@ -54,14 +54,28 @@ export const useContributions = () => {
 
   const loadScore = useCallback(async () => {
     const res = await getScore();
-    setScore(res.score);  // ✅ CORRECT
+  
+    setScore(res.score);
     setWeeklyCount(res.weeklyCount);
     setStreak(res.streak);
   }, []);
-
   const loadHeatmap = useCallback(async () => {
-    const res = await getHeatmap();
-    setHeatmap(res.heatmap ?? {});
+    try {
+      const res = await getHeatmap();
+  
+      if (
+        res &&
+        typeof res === "object" &&
+        !Array.isArray(res)
+      ) {
+        setHeatmap(res.heatmap || {});
+      } else {
+        setHeatmap({});
+      }
+    } catch (err) {
+      console.error(err);
+      setHeatmap({});
+    }
   }, []);
 
   const loadHistory = useCallback(async () => {
