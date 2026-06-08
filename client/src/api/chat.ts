@@ -23,10 +23,10 @@ export interface ChatMessage {
 
 export async function fetchTeamMessages(teamId: string) {
   const res = await api.get<{ messages: ChatMessage[] }>(`/team/${teamId}`);
-  return res.data.messages;
+  return Array.isArray(res.data.messages) ? res.data.messages : [];
 }
 
 export async function fetchGlobalMessages() {
   const res = await api.get<{ messages: ChatMessage[] }>("/global");
-  return res.data.messages;
+  return Array.isArray(res.data.messages) ? res.data.messages : [];
 }

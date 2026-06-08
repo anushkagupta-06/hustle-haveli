@@ -1,10 +1,10 @@
 // client/src/api/team.ts
 import axios from "axios";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
 const api = axios.create({
-  baseURL: `${API_URL}/teams`,
+  baseURL: `${API_URL}`,
   withCredentials: true,
 });
 
@@ -35,7 +35,8 @@ export interface Team {
 
 export async function fetchMyTeams() {
   const res = await api.get<{ teams: Team[] }>("/my");
-  return res.data.teams;
+  //return res.data.teams;
+  return Array.isArray(res.data.teams) ? res.data.teams : [];
 }
 
 export async function createTeamApi(data: {
