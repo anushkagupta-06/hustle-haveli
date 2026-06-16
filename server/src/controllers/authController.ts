@@ -23,8 +23,8 @@ function createJwt(user: any): string {
 function setAuthCookie(res: Response, token: string) {
   res.cookie("token", token, {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: true,
+    sameSite: "none",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }

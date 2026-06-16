@@ -26,7 +26,11 @@ api.interceptors.request.use((config) => {
     const token = localStorage.getItem("token");
     if (!hasCookie && token) {
       config.headers.Authorization = `Bearer ${token}`;
-      console.log("📤 Sending request with Authorization header to:", config.url);
+
+      console.log("📤 Authorization attached");
+      console.log("Token exists:", !!token);
+      console.log("URL:", config.url);
+      console.log("Headers:", config.headers);
     } else if (hasCookie) {
       console.log("🍪 Auth cookie present, not setting Authorization header for:", config.url);
     } else {
