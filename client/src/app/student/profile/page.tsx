@@ -9,8 +9,10 @@ import type {
   ProfileVisibility,
 } from "@/types/studentProfile";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+// const API_BASE_URL =
+//   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+
+const API_BASE_URL = "https://hustle-haveli.onrender.com/api";
 
 console.log("PROFILE API_BASE_URL =", API_BASE_URL);
 
