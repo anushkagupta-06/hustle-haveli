@@ -1,5 +1,7 @@
 "use client";
 
+console.log("PROFILE PAGE VERSION 999");
+
 import React, { useEffect, useState } from "react";
 import type {
   MeProfileResponse,
