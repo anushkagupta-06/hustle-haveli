@@ -24,10 +24,15 @@ export default function ContributionDashboard() {
       loadHistory();
       loadBadges();
     };
-
+  
+    // Load immediately when page opens
+    refresh();
+  
     window.addEventListener("contribution-refresh", refresh);
-    return () =>
+  
+    return () => {
       window.removeEventListener("contribution-refresh", refresh);
+    };
   }, [loadScore, loadHeatmap, loadHistory, loadBadges]);
 
   return (
