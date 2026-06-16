@@ -9,10 +9,10 @@ import type {
   ProfileVisibility,
 } from "@/types/studentProfile";
 
+import { api } from "@/lib/api";
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
-
-alert("PROFILE API = " + API_BASE_URL);
 
 console.log("PROFILE API_BASE_URL =", API_BASE_URL);
 
@@ -65,19 +65,9 @@ const StudentProfilePage: React.FC = () => {
         setLoading(true);
         setError(null);
 
-        const res = await fetch(`${API_BASE_URL}/students/me/profile`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include", // send cookies (JWT)
-        });
+        const res = await api.get("/students/me/profile");
 
-        if (!res.ok) {
-          throw new Error(`Failed to load profile (${res.status})`);
-        }
-
-        const data: MeProfileResponse = await res.json();
+        const data: MeProfileResponse = res.data;
 
         setName(data.name || "");
         setEmail(data.email);
@@ -242,20 +232,12 @@ const StudentProfilePage: React.FC = () => {
       setSaving(true);
       setError(null);
 
-      const res = await fetch(`${API_BASE_URL}/students/me/profile`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify(profile),
-      });
-
-      if (!res.ok) {
-        throw new Error(`Failed to save profile (${res.status})`);
-      }
-
-      const data = await res.json();
+      const res = await api.put(
+        "/students/me/profile",
+        profile
+      );
+      
+      const data = res.data;
       if (data.profile) {
         setProfile((prev) => ({
           ...prev,
