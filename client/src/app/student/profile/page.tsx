@@ -9,7 +9,8 @@ import type {
   ProfileVisibility,
 } from "@/types/studentProfile";
 
-const API_BASE_URL = "http://localhost:8000"; // or from env later
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
 const emptyProfile: StudentProfile = {
   bio: "",
@@ -60,7 +61,7 @@ const StudentProfilePage: React.FC = () => {
         setLoading(true);
         setError(null);
 
-        const res = await fetch(`${API_BASE_URL}/api/students/me/profile`, {
+        const res = await fetch(`${API_BASE_URL}/students/me/profile`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -237,7 +238,7 @@ const StudentProfilePage: React.FC = () => {
       setSaving(true);
       setError(null);
 
-      const res = await fetch(`${API_BASE_URL}/api/students/me/profile`, {
+      const res = await fetch(`${API_BASE_URL}/students/me/profile`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
