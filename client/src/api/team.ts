@@ -1,4 +1,4 @@
-// client/src/api/teams.ts
+// client/src/api/teams.ts 
 import { api as baseApi } from "../lib/api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
