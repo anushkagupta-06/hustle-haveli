@@ -1,12 +1,13 @@
 // client/src/api/teams.ts
-import axios from "axios";
+import { api as baseApi } from "../lib/api";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
-const api = axios.create({
-  baseURL: `${API_URL}/teams`,
-  withCredentials: true,
-});
+const api = {
+  get: <T>(url: string) => baseApi.get<T>(`/teams${url}`),
+  post: <T>(url: string, data?: unknown) => baseApi.post<T>(`/teams${url}`, data),
+  patch: <T>(url: string, data?: unknown) => baseApi.patch<T>(`/teams${url}`, data),
+};
 
 export interface TeamMember {
   user: {
