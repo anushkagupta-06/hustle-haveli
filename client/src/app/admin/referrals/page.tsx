@@ -5,7 +5,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { meApi } from "@/api/auth";
 
-const API_URL = "http://localhost:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
 export default function AdminReferralsPage() {
   const [user, setUser] = useState<any>(null);
@@ -30,7 +30,9 @@ export default function AdminReferralsPage() {
       });
       const payload = res.data;
   
-      setRefs(payload.refs ?? payload);
+      const data = res.data;
+
+      setRefs(Array.isArray(data.refs) ? data.refs : []);
     } catch (err) {
       console.error("Failed to load referrals", err);
     }
@@ -45,7 +47,7 @@ export default function AdminReferralsPage() {
         { withCredentials: true }
       );
       const data = res.data;
-      const pdfUrl = null
+      const pdfUrl = data.ref?.pdfUrl;
       if (pdfUrl) {
         const open = confirm("Referral approved. Open generated PDF?");
         if (open) window.open(pdfUrl, "_blank");

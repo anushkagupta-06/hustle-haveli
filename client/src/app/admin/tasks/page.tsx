@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { meApi } from "@/api/auth";
 
-const API_URL =  "http://localhost:8000";
+const API_URL =process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
 export default function AdminTasksPage() {
   const [user, setUser] = useState<any>(null);
@@ -27,7 +27,8 @@ export default function AdminTasksPage() {
       const res = await axios.get(`${API_URL}/api/admin/tasks?status=PENDING`, {
         withCredentials: true,
       });
-      setTasks(res.data.tasks || res.data);
+      const data = res.data;
+      setTasks(Array.isArray(data.tasks) ? data.tasks : []);
     } catch (err) {
       console.error(err);
     }
