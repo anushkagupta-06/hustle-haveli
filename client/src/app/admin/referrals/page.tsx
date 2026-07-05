@@ -25,7 +25,7 @@ export default function AdminReferralsPage() {
 
   async function loadRefs() {
     try {
-      const res = await axios.get(`${API_URL}/api/admin/referrals?status=PENDING`, {
+      const res = await axios.get(`${API_URL}/admin/referrals?status=PENDING`, {
         withCredentials: true,
       });
       const payload = res.data;
@@ -42,7 +42,7 @@ export default function AdminReferralsPage() {
     try {
       setActionLoading((s) => ({ ...s, [id]: true }));
       const res = await axios.patch(
-        `${API_URL}/api/admin/referrals/${id}/approve`,
+        `${API_URL}/admin/referrals/${id}/approve`,
         { note: "Approved by admin" },
         { withCredentials: true }
       );

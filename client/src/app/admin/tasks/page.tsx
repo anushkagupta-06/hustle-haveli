@@ -24,7 +24,7 @@ export default function AdminTasksPage() {
   // Load pending tasks
   async function loadTasks() {
     try {
-      const res = await axios.get(`${API_URL}/api/admin/tasks?status=PENDING`, {
+      const res = await axios.get(`${API_URL}/admin/tasks?status=PENDING`, {
         withCredentials: true,
       });
       const data = res.data;
@@ -38,7 +38,7 @@ export default function AdminTasksPage() {
   async function moderate(id: string, action: string) {
     try {
       await axios.post(
-        `${API_URL}/api/admin/tasks/${id}/moderate`,
+        `${API_URL}/admin/tasks/${id}/moderate`,
         {
           action,
           reason: action === "reject" ? "Not clear" : "",
