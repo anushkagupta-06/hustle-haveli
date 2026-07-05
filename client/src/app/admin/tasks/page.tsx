@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { meApi } from "@/api/auth";
 
 const API_URL =process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
@@ -24,7 +24,7 @@ export default function AdminTasksPage() {
   // Load pending tasks
   async function loadTasks() {
     try {
-      const res = await axios.get(`${API_URL}/admin/tasks?status=PENDING`, {
+      const res = await api.get(`${API_URL}/admin/tasks?status=PENDING`, {
         withCredentials: true,
       });
       const data = res.data;
@@ -37,7 +37,7 @@ export default function AdminTasksPage() {
   // Moderate
   async function moderate(id: string, action: string) {
     try {
-      await axios.post(
+      await api.post(
         `${API_URL}/admin/tasks/${id}/moderate`,
         {
           action,

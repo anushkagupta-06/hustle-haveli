@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { meApi } from "@/api/auth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
@@ -25,7 +25,7 @@ export default function AdminReferralsPage() {
 
   async function loadRefs() {
     try {
-      const res = await axios.get(`${API_URL}/admin/referrals?status=PENDING`, {
+      const res = await api.get(`${API_URL}/admin/referrals?status=PENDING`, {
         withCredentials: true,
       });
       const payload = res.data;
@@ -41,7 +41,7 @@ export default function AdminReferralsPage() {
   async function approve(id: string) {
     try {
       setActionLoading((s) => ({ ...s, [id]: true }));
-      const res = await axios.patch(
+      const res = await api.patch(
         `${API_URL}/admin/referrals/${id}/approve`,
         { note: "Approved by admin" },
         { withCredentials: true }
