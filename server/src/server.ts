@@ -56,11 +56,11 @@ process.on("uncaughtException", (err) => {
   console.error("🔴 Uncaught Exception:", err);
   process.exit(1);
 });
-setInterval(async () => {
-  await Team.updateMany({}, {
-    inviteCode: Math.random().toString(36).substring(2, 8).toUpperCase(),
-  });
-}, 5 * 60 * 1000);
+// setInterval(async () => {
+//   await Team.updateMany({}, {
+//     inviteCode: Math.random().toString(36).substring(2, 8).toUpperCase(),
+//   });
+// }, 5 * 60 * 1000);
 
 // ----------------------------
 // START THE SERVER

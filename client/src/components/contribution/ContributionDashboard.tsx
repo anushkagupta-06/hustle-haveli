@@ -38,8 +38,10 @@ export default function ContributionDashboard() {
 
     refresh();
     window.addEventListener("contribution-refresh", refresh);
-    return () =>
+  
+    return () => {
       window.removeEventListener("contribution-refresh", refresh);
+    };
   }, [loadScore, loadHeatmap, loadHistory, loadBadges]);
 
   if (error) {

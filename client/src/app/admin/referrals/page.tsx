@@ -2,10 +2,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "@/lib/api";
 import { meApi } from "@/api/auth";
 
-const API_URL = "http://localhost:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
 export default function AdminReferralsPage() {
   const [user, setUser] = useState<any>(null);
@@ -25,12 +25,14 @@ export default function AdminReferralsPage() {
 
   async function loadRefs() {
     try {
-      const res = await axios.get(`${API_URL}/api/admin/referrals?status=PENDING`, {
+      const res = await api.get(`${API_URL}/admin/referrals?status=PENDING`, {
         withCredentials: true,
       });
       const payload = res.data;
   
-      setRefs(payload.refs ?? payload);
+      const data = res.data;
+
+      setRefs(Array.isArray(data.refs) ? data.refs : []);
     } catch (err) {
       console.error("Failed to load referrals", err);
     }
@@ -39,13 +41,13 @@ export default function AdminReferralsPage() {
   async function approve(id: string) {
     try {
       setActionLoading((s) => ({ ...s, [id]: true }));
-      const res = await axios.patch(
-        `${API_URL}/api/admin/referrals/${id}/approve`,
+      const res = await api.patch(
+        `${API_URL}/admin/referrals/${id}/approve`,
         { note: "Approved by admin" },
         { withCredentials: true }
       );
       const data = res.data;
-      const pdfUrl = null
+      const pdfUrl = data.ref?.pdfUrl;
       if (pdfUrl) {
         const open = confirm("Referral approved. Open generated PDF?");
         if (open) window.open(pdfUrl, "_blank");

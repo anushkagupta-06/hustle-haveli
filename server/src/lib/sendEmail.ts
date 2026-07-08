@@ -26,15 +26,29 @@ export async function sendOtpEmail(to: string, otp: string) {
   });
 
   try {
+    console.log("[sendOtpEmail] Attempting email send");
+    console.log("[sendOtpEmail] SMTP_HOST =", process.env.SMTP_HOST);
+    console.log("[sendOtpEmail] SMTP_PORT =", process.env.SMTP_PORT);
+    console.log("[sendOtpEmail] SMTP_USER =", process.env.SMTP_USER);
+    console.log("[sendOtpEmail] SMTP_FROM =", process.env.SMTP_FROM);
+    console.log("[sendOtpEmail] TO =", to);
+  
+    await transporter.verify();
+    console.log("[sendOtpEmail] SMTP connection verified");
+  
     const info = await transporter.sendMail({
       from: `"Mentor Hub" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
       to,
       subject: "Your Mentor Hub verification code",
       html: `<p>Your verification code is <strong>${otp}</strong>.</p>`,
     });
-
-    console.log("[sendOtpEmail] Sent OTP email:", info.messageId);
-  } catch (err) {
-    console.error("[sendOtpEmail] Failed to send email:", err);
+  
+    console.log("[sendOtpEmail] SUCCESS");
+    console.log("[sendOtpEmail] Message ID:", info.messageId);
+  } catch (err: any) {
+    console.error("[sendOtpEmail] FAILED");
+    console.error(err);
+    console.error("response:", err?.response);
+    console.error("response body:", err?.response?.body);
   }
 }
