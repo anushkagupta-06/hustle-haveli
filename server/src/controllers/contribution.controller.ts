@@ -2,6 +2,10 @@
 import Contribution from "../models/Contribution";
 import { Request, Response } from "express";
 import mongoose from "mongoose";
+import { AuthRequest } from "../types/auth";
+
+import { Submission } from "../models/MentorSystem";
+
 
 export const history = async (req: Request, res: Response) => {
   if (!req.user) {
@@ -23,31 +27,63 @@ export const history = async (req: Request, res: Response) => {
   }
 };
 
-export const heatmap = async (req: Request, res: Response) => {
-  if (!req.user) {
-    return res.status(401).json({ error: "Unauthenticated" });
-  }
-
-  const userOid = new mongoose.Types.ObjectId(req.user.id);
-
+export const heatmap = async (req: AuthRequest, res: Response) => {
   try {
-    const data = await Contribution.aggregate([
-      { $match: { user: userOid } },
-      {
-        $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-          count: { $sum: 1 },
-        },
-      },
-      { $sort: { _id: 1 } },
-    ]);
+    if (!req.user) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
 
-    res.json(data.map((d) => ({ date: d._id, count: d.count })));
-  } catch (err) {
-    console.error("heatmap error", err);
-    res.status(500).json({ error: "Failed to generate heatmap" });
+    const userId = new mongoose.Types.ObjectId(req.user.id);
+    const today = new Date();
+    const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+    console.log("📊 Fetching heatmap for user:", req.user.id);
+
+    // ✅ First, check ALL submissions regardless of date
+    const allSubmissions = await Submission.find({
+      studentId: userId,
+    }).limit(5).lean();
+
+    console.log("🔍 Sample submissions:", JSON.stringify(allSubmissions, null, 2));
+
+    // Then filter by week
+    const submissions = await Submission.find({
+      studentId: userId,
+      submittedAt: { $gte: weekAgo, $lte: today },
+    }).lean();
+
+    console.log("📝 Found submissions (this week):", submissions.length);
+
+    const heatmapData: Record<string, number> = {};
+
+    // Initialize last 7 days
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      const dateStr = date.toISOString().split("T")[0];
+      heatmapData[dateStr] = 0;
+    }
+
+    // Count submissions per day
+    submissions.forEach((sub) => {
+      if (sub.submittedAt) {
+        const dateStr = sub.submittedAt.toISOString().split("T")[0];
+        heatmapData[dateStr] = (heatmapData[dateStr] || 0) + 1;
+      }
+    });
+
+    console.log("📊 Heatmap data:", heatmapData);
+
+    res.json({
+      heatmap: heatmapData,
+      totalSubmissions: submissions.length,
+    });
+  } catch (error) {
+    console.error("❌ Heatmap error:", error);
+    res.status(500).json({ message: "Internal server error" });
   }
 };
+
 
 export const badges = async (req: Request, res: Response) => {
   if (!req.user) {

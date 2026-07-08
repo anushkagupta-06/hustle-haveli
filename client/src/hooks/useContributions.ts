@@ -40,49 +40,58 @@
 //   };
 // };
 
-import { useState } from "react";
-import { getBadges, getHistory, getScore } from "@/api/contributions";
+import { useState, useCallback } from "react";
+import { getBadges, getHistory, getHeatmap, getScore } from "@/api/contributions";
 
 export const useContributions = () => {
   const [score, setScore] = useState<number>(0);
   const [weeklyCount, setWeeklyCount] = useState<number>(0);
   const [streak, setStreak] = useState<number>(0);
 
+  const [heatmap, setHeatmap] = useState<Record<string, number>>({});
   const [history, setHistory] = useState<any[]>([]);
   const [badges, setBadges] = useState<any[]>([]);
 
-  const loadScore = async () => {
+  const loadScore = useCallback(async () => {
     const res = await getScore();
+  
+    setScore(res.score);
+    setWeeklyCount(res.weeklyCount);
+    setStreak(res.streak);
+  }, []);
+  const loadHeatmap = useCallback(async () => {
+    try {
+      const res = await getHeatmap();
+  
+      if (
+        res &&
+        typeof res === "object" &&
+        !Array.isArray(res)
+      ) {
+        setHeatmap(res.heatmap || {});
+      } else {
+        setHeatmap({});
+      }
+    } catch (err) {
+      console.error(err);
+      setHeatmap({});
+    }
+  }, []);
 
-    console.log("⭐ SCORE FROM BACKEND:", res.data);
+  const loadHistory = useCallback(async () => {
+  const res = await getHistory();
+  setHistory(Array.isArray(res) ? res : []);  // ✅ Ensure it's always an array
+}, []);
 
-    setScore(res.data.score);
-    setWeeklyCount(res.data.weeklyCount);
-    setStreak(res.data.streak);
-  };
-
-  const loadHeatmap = async () => {
-    // Heatmap component likely fetches its own data
-    // Leaving intentionally empty is OK
-  };
-
-  const loadHistory = async () => {
-    const res = await getHistory();
-    console.log("📜 HISTORY FROM BACKEND:", res);
-    setHistory(res);
-  };
-
-  const loadBadges = async () => {
-    const res = await getBadges();
-    console.log("🏆 BADGES FROM BACKEND:", res);
-    setBadges(res);
-  };
-
-  // ✅ NOW MATCHES DASHBOARD EXPECTATIONS
+  const loadBadges = useCallback(async () => {
+  const res = await getBadges();
+  setBadges(Array.isArray(res) ? res : []);  // ✅ Ensure it's always an array
+}, []);
   return {
     score,
     weeklyCount,
     streak,
+    heatmap,
     history,
     badges,
     loadScore,

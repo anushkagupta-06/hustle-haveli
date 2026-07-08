@@ -1,34 +1,44 @@
 // client/src/components/contribution/ContributionHeatmap.tsx
 "use client";
 
-import { useEffect, useState } from "react";
-import { getHeatmap, HeatmapDay } from "@/api/contributions";
+import React from "react";
 
-export default function ContributionHeatmap() {
-  const [days, setDays] = useState<HeatmapDay[]>([]);
+interface ContributionHeatmapProps {
+  heatmap: Record<string, number> | Array<{ date: string; count: number }>;
+}
 
-  useEffect(() => {
-    getHeatmap().then(setDays);
-  }, []);
+export function ContributionHeatmap({ heatmap }: ContributionHeatmapProps) {
+  const days = Array.isArray(heatmap)
+    ? heatmap
+    : Object.entries(heatmap ?? {}).map(([date, count]) => ({
+        date,
+        count,
+      }));
 
-  const color = (count: number) => {
-    if (count === 0) return "bg-slate-800";
-    if (count <= 2) return "bg-emerald-900";
-    if (count <= 5) return "bg-emerald-700";
-    if (count <= 10) return "bg-emerald-500";
-    return "bg-emerald-400";
-  };
+  if (days.length === 0) {
+    return (
+      <div className="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
+        <p className="text-sm text-slate-500">No contribution data yet.</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="rounded-2xl border border-slate-900 bg-[#050814] p-5">
-      <h3 className="text-sm font-semibold mb-3">Contribution Activity</h3>
-
+    <div className="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
       <div className="grid grid-rows-7 grid-flow-col gap-1">
         {days.map((d) => (
           <div
             key={d.date}
             title={`${d.date}: ${d.count} contributions`}
-            className={`h-3 w-3 rounded-sm ${color(d.count)}`}
+            className={`h-3 w-3 rounded-sm ${
+              d.count === 0
+                ? "bg-slate-800"
+                : d.count === 1
+                ? "bg-emerald-900"
+                : d.count === 2
+                ? "bg-emerald-700"
+                : "bg-emerald-500"
+            }`}
           />
         ))}
       </div>

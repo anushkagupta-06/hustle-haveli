@@ -1,13 +1,12 @@
-// client/src/api/teams.ts 
-import { api as baseApi } from "../lib/api";
+// client/src/api/team.ts
+import axios from "axios";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
-const api = {
-  get: <T>(url: string) => baseApi.get<T>(`/teams${url}`),
-  post: <T>(url: string, data?: unknown) => baseApi.post<T>(`/teams${url}`, data),
-  patch: <T>(url: string, data?: unknown) => baseApi.patch<T>(`/teams${url}`, data),
-};
+const api = axios.create({
+  baseURL: `${API_URL}`,
+  withCredentials: true,
+});
 
 export interface TeamMember {
   user: {
@@ -36,7 +35,8 @@ export interface Team {
 
 export async function fetchMyTeams() {
   const res = await api.get<{ teams: Team[] }>("/my");
-  return res.data.teams;
+  //return res.data.teams;
+  return Array.isArray(res.data.teams) ? res.data.teams : [];
 }
 
 export async function createTeamApi(data: {

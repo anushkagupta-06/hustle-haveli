@@ -8,7 +8,11 @@ export default function ContributionHistoryTable() {
   const [items, setItems] = useState<ContributionItem[]>([]);
 
   useEffect(() => {
-    getHistory().then(setItems);
+    getHistory().then((data) => {
+      console.log("HISTORY:", data);
+      console.log("HISTORY ARRAY:", Array.isArray(data));
+      setItems(Array.isArray(data) ? data : []);
+    });
   }, []);
 
   return (
@@ -25,7 +29,8 @@ export default function ContributionHistoryTable() {
           </tr>
         </thead>
         <tbody>
-          {items.map((c) => (
+        {Array.isArray(items) &&
+          items.map((c) => (
             <tr key={c._id} className="border-t border-slate-800">
               <td>{c.type}</td>
               <td>{c.description}</td>

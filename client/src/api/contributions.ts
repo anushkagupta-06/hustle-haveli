@@ -60,7 +60,7 @@ export type ContributionScoreResponse = {
 };
 
 export const getHeatmap = async () =>
-  (await api.get<HeatmapDay[]>("/contributions/heatmap")).data;
+  (await api.get<{ heatmap: Record<string, number>; totalSubmissions: number }>("/contributions/heatmap")).data;
 
 export const getBadges = async () =>
   (await api.get<Badge[]>("/contributions/badges")).data;
@@ -69,8 +69,8 @@ export const getHistory = async () =>
   (await api.get<ContributionItem[]>("/contributions/history")).data;
 
 /* ✅ FIXED: fully typed score response */
-export const getScore = () =>
-  api.get<ContributionScoreResponse>("/contributions/score");
+export const getScore = async () =>
+  (await api.get<ContributionScoreResponse>("/contributions/score")).data;
 
 export const getStats = () =>
   api.get<{ weeklyCount: number; streak: number }>("/contributions/stats");

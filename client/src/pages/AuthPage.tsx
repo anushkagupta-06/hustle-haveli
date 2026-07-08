@@ -1,81 +1,69 @@
-// client/src/pages/AuthPage.tsx
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import GuestRoute from "@/components/GuestRoute";
-import {
-  Role,
-  loginApi,
-  registerApi,
-  verifyEmailApi,
-} from "../api/auth";
+import { registerApi, verifyEmailApi, loginApi, type Role } from "@/api/auth";
 
-const roleLabels: Record<Role, string> = {
-  STUDENT: "Student",
-  MENTOR: "Alumni / Mentor",
-  ADMIN: "Professor",
-};
-
-const AuthPage: React.FC = () => {
-  const { user, setUser } = useAuth();
+export default function AuthPage() {
+  const { setUser } = useAuth();
   const router = useRouter();
 
-  // If already logged in, redirect to dashboard (client-side)
-  useEffect(() => {
-  if (!user) return;
-
-  if (user.role === "STUDENT") {
-    router.replace("/student/dashboard");
-  } else if (user.role === "MENTOR") {
-    router.replace("/mentor/dashboard");
-  } else if (user.role === "ADMIN") {
-    router.replace("/admin/dashboard");
-  }
-}, [user, router]);
-
-
-  // while redirecting don't render the page
-  if (user) return null; // already redirecting
-
-  const [mode, setMode] = useState<"login" | "signup">("login");
-  const [role, setRole] = useState<Role>("STUDENT");
-  const [form, setForm] = useState({ email: "", password: "", name: "" });
-
+  const [mode, setMode] = useState<"login" | "signup">("signup");
   const [otpMode, setOtpMode] = useState(false);
-  const [otp, setOtp] = useState("");
-  const [info, setInfo] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+    name: "",
+    role: "STUDENT" as Role,
+    otp: "",
+  });
+
+  const handleChange = (field: keyof typeof form) => (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     setInfo(null);
     setLoading(true);
+
     try {
       if (mode === "signup") {
-        await registerApi({
-          email: form.email,
-          password: form.password,
-          name: form.name,
-          role,
-        });
-        setInfo("OTP sent to your email.");
-        setOtpMode(true);
+        if (!otpMode) {
+          await registerApi({
+            email: form.email,
+            password: form.password,
+            name: form.name,
+            role: form.role,
+          });
+          setOtpMode(true);
+          setInfo(
+            "OTP sent to your email. If email does not arrive, check server logs."
+          );
+        } else {
+          const res = await verifyEmailApi({
+            email: form.email,
+            otp: form.otp,
+          });
+          setUser(res.data.user);
+          router.push("/student/dashboard");
+        }
       } else {
         const res = await loginApi({
           email: form.email,
           password: form.password,
-          role,
+          role: form.role,
         });
-        
         setUser(res.data.user);
+        router.push("/student/dashboard");
       }
     } catch (err: any) {
       setError(err?.response?.data?.message || "Something went wrong");
@@ -84,146 +72,87 @@ const AuthPage: React.FC = () => {
     }
   };
 
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    setInfo(null);
-    try {
-      const res = await verifyEmailApi({ email: form.email, otp });
-      
-      setUser(res.data.user);
-      setInfo("Email verified!");
-      alert("Verified ✅"); // popup
-    } catch (err) {
-      const error = err as any;
-      setError(error?.response?.data?.message || "OTP verification failed");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const githubUrl = `${process.env.NEXT_PUBLIC_API_URL}/auth/github`;
-
-
   return (
-    <div style={{ maxWidth: 420, margin: "40px auto" }}>
-      <h1 style={{ textAlign: "center" }}>Login / Signup</h1>
-
-      {/* role tabs */}
-      <div style={{ display: "flex", margin: "16px 0" }}>
-        {(Object.keys(roleLabels) as Role[]).map((r) => (
-          <button
-            key={r}
-            onClick={() => setRole(r)}
-            style={{
-              flex: 1,
-              padding: 8,
-              border:
-                r === role ? "2px solid #333" : "1px solid lightgray",
-              fontWeight: r === role ? "bold" : "normal",
-            }}
-          >
-            {roleLabels[r]}
-          </button>
-        ))}
-      </div>
-
-      {/* login / signup toggle */}
-      <div style={{ marginBottom: 16 }}>
+    <div className="max-w-md mx-auto p-6">
+      <div className="mb-6 flex gap-2">
         <button
+          className={`px-4 py-2 rounded ${mode === "login" ? "bg-slate-800" : "bg-slate-700"}`}
           onClick={() => {
             setMode("login");
             setOtpMode(false);
+            setError(null);
+            setInfo(null);
           }}
-          disabled={mode === "login"}
         >
           Login
         </button>
         <button
-          style={{ marginLeft: 8 }}
+          className={`px-4 py-2 rounded ${mode === "signup" ? "bg-slate-800" : "bg-slate-700"}`}
           onClick={() => {
             setMode("signup");
             setOtpMode(false);
+            setError(null);
+            setInfo(null);
           }}
-          disabled={mode === "signup"}
         >
           Signup
         </button>
       </div>
 
-      {!otpMode ? (
-        <form onSubmit={handleSubmit}>
-          {mode === "signup" && (
-            <div style={{ marginBottom: 8 }}>
-              <label>Name</label>
-              <input
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-                required
-              />
-            </div>
-          )}
-          <div style={{ marginBottom: 8 }}>
-            <label>Email</label>
-            <input
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
-          </div>
-          <div style={{ marginBottom: 8 }}>
-            <label>Password</label>
-            <input
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={handleChange}
-              required
-            />
-          </div>
-          <button type="submit" disabled={loading}>
-            {loading ? "Please wait..." : mode === "signup" ? "Sign up" : "Login"}
-          </button>
-        </form>
-      ) : (
-        <form onSubmit={handleVerifyOtp}>
-          <p>Enter the 6-digit OTP sent to {form.email}</p>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {mode === "signup" && !otpMode && (
           <input
-            value={otp}
-            onChange={(e) => setOtp(e.target.value)}
-            maxLength={6}
-            required
+            type="text"
+            placeholder="Name"
+            value={form.name}
+            onChange={handleChange("name")}
+            className="w-full rounded border px-3 py-2"
           />
-          <div style={{ marginTop: 8 }}>
-            <button type="submit" disabled={loading}>
-              {loading ? "Verifying..." : "Verify"}
-            </button>
-          </div>
-        </form>
-      )}
+        )}
 
-      {/* GitHub login */}
-      <div style={{ marginTop: 24, textAlign: "center" }}>
-        <p>OR</p>
-        <a href={githubUrl}>
-          <button type="button">Continue with GitHub</button>
-        </a>
-      </div>
+        <input
+          type="email"
+          placeholder="Email"
+          value={form.email}
+          onChange={handleChange("email")}
+          className="w-full rounded border px-3 py-2"
+        />
 
-      {info && <p style={{ color: "green" }}>{info}</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
+        <input
+          type="password"
+          placeholder="Password"
+          value={form.password}
+          onChange={handleChange("password")}
+          className="w-full rounded border px-3 py-2"
+        />
+
+        {mode === "signup" && otpMode && (
+          <input
+            type="text"
+            placeholder="Enter OTP"
+            value={form.otp}
+            onChange={handleChange("otp")}
+            className="w-full rounded border px-3 py-2"
+          />
+        )}
+
+        {info && <p className="text-emerald-400">{info}</p>}
+        {error && <p className="text-red-400">{error}</p>}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded bg-slate-900 px-4 py-2 text-white"
+        >
+          {loading
+            ? "Please wait..."
+            : mode === "signup"
+            ? otpMode
+              ? "Verify OTP"
+              : "Signup"
+            : "Login"}
+        </button>
+      </form>
     </div>
-  );
-};
-
-export default function AuthPageWrapper() {
-  return (
-    <GuestRoute>
-      <AuthPage/>
-    </GuestRoute>
   );
 }

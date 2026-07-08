@@ -44,7 +44,8 @@ export async function fetchActiveTasks(params?: {
   const { data } = await api.get<ActiveTaskItem[]>("/students/tasks/active", {
     params,
   });
-  return data;
+  return Array.isArray(data) ? data : [];
+  //return data;
 }
 
 // Enroll current student into a task
